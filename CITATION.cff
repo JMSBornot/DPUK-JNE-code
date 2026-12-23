@@ -1,0 +1,48 @@
+cff-version: 1.2.0
+type: software
+title: "DPUK-JNE-code: BioFIND MEG and MRI analysis for mild cognitive impairment classification"
+message: >-
+  If you use this code, please cite the Journal of Neural Engineering article
+  below. If you use BioFIND data, please also cite Vaghari et al. (2022),
+  doi:10.1016/j.neuroimage.2022.119344.
+authors:
+  - family-names: "Ahmad"
+    given-names: "Alwani Liyana"
+    orcid: "https://orcid.org/0009-0008-4256-6412"
+  - family-names: "Sanchez-Bornot"
+    given-names: "Jose"
+    orcid: "https://orcid.org/0000-0003-4014-4255"
+repository-code: "https://github.com/JMSBornot/DPUK-JNE-code"
+license-url: "https://github.com/JMSBornot/DPUK-JNE-code/blob/main/LICENSE"
+preferred-citation:
+  type: article
+  title: "Towards improving Alzheimer’s intervention: a machine learning approach for biomarker detection through combining MEG and MRI pipelines"
+  authors:
+    - family-names: "Ahmad"
+      given-names: "Alwani Liyana"
+      orcid: "https://orcid.org/0009-0008-4256-6412"
+    - family-names: "Sanchez-Bornot"
+      given-names: "Jose"
+      orcid: "https://orcid.org/0000-0003-4014-4255"
+    - family-names: "Sotero"
+      given-names: "Roberto C"
+      orcid: "https://orcid.org/0000-0001-9640-2722"
+    - family-names: "Coyle"
+      given-names: "Damien"
+      orcid: "https://orcid.org/0000-0002-4739-1040"
+    - family-names: "Idris"
+      given-names: "Zamzuri"
+      orcid: "https://orcid.org/0000-0002-9470-0571"
+    - family-names: "Faye"
+      given-names: "Ibrahima"
+      orcid: "https://orcid.org/0000-0001-7777-1119"
+  journal: "Journal of Neural Engineering"
+  year: 2026
+  month: 12
+  date-published: "2026-12-21"
+  volume: 23
+  issue: 6
+  # The journal uses an article number in place of a page range.
+  start: "066064"
+  doi: "10.1088/1741-2552/aebb66"
+  url: "https://doi.org/10.1088/1741-2552/aebb66"

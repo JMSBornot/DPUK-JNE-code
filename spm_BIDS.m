@@ -20,6 +20,14 @@ function varargout = spm_BIDS(varargin)
 
 % Guillaume Flandin
 % $Id: spm_BIDS.m 7642 2019-07-19 15:04:40Z guillaume $
+%
+% DPUK-JNE-code modification notice
+% 2026-11-16: The first version committed here already suppressed the error
+% for an unreadable dataset description and skipped the BIDSVersion and Name
+% checks. The original edit date is unknown. The file existence check remains.
+% 2026-12-23: Added this notice. No executable statements changed.
+% SPDX-License-Identifier: GPL-2.0-or-later
+% Distributed without warranty. See THIRD_PARTY_NOTICES.md for the licence.
 
 
 %-Validate input arguments
