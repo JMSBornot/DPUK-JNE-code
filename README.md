@@ -4,7 +4,9 @@ Research code for analysing magnetoencephalography (MEG) and structural magnetic
 
 **Associated publications:**
 
-Ahmad, A. L., Sánchez-Bornot, J. M., Sotero, R. C., Coyle, D. H., Idris, Z., & Faye, I. (2026). *Towards improving Alzheimer's intervention: a machine learning approach for biomarker detection through combining MEG and MRI pipelines.* **Journal of Neural Engineering**. [https://doi.org/10.1088/1741-2552/aebb66](https://doi.org/10.1088/1741-2552/aebb66)
+Ahmad, A. L., Sanchez-Bornot, J., Sotero, R. C., Coyle, D., Idris, Z., & Faye, I. (2026). Towards improving Alzheimer’s intervention: a machine learning approach for biomarker detection through combining MEG and MRI pipelines. *Journal of Neural Engineering*, **23**(6), 066064. [doi:10.1088/1741-2552/aebb66](https://doi.org/10.1088/1741-2552/aebb66).
+
+See [CITATION.cff](https://github.com/JMSBornot/DPUK-JNE-code/blob/main/CITATION.cff) for the preferred citation and [licensing and contact](#licensing-and-contact) for reuse terms.
 
 Ahmad, A. L., Faye, I., Idris, Z., Sanchez-Bornot, J., Sotero, R. C., Coyle, D., & Hamed, Y. (2025, August). MEG Spectral Biomarkers of Alzheimer's Disease: Integrating MEG and MRI Features Using the BioFIND Dataset. In **2025 10th International Conference on Biomedical Signal and Image Processing (ICBIP)** (pp. 272-276). IEEE. [https://ieeexplore.ieee.org/abstract/document/11284312](https://ieeexplore.ieee.org/abstract/document/11284312)
 
@@ -31,30 +33,16 @@ The repository also contains **functional connectivity** analyses (amplitude-env
 
 ## Processing workflow
 
-~~~text
-Authorised BioFIND BIDS data (MEG and, where available, T1 MRI)
-                         |
-          MATLAB / SPM12 / OSL preprocessing
-       filtering, 1-s epoching, artefact rejection
-                         |
-             Coregistration and source models
-                         |
-           SPM inversion / DAiSS beamforming
-      COH, MSP, EBB, LCMV, eLORETA; source time series
-                         |
-                 Feature extraction
-         MEG spectral power / functional connectivity
-                         |
-             MRI FreeSurfer-derived features
-                         |
-      Feature tables / MEG-only or MEG + MRI designs
-                         |
-      MATLAB classifiers or R / GLMNET experiments
-                         |
-          Cross-validation, metrics and plots
-~~~
+Choose the analysis that matches your inputs. The scripts run in stages, and each route produces a feature table for classification.
 
-This diagram summarises the available components; it is **not** a claim that a single script runs the entire pipeline.
+| Analysis | Steps |
+| --- | --- |
+| Sensor-space MEG | Filter and epoch the resting-state recordings, reject artefacts and calculate relative spectral power at the sensors. |
+| MRI-assisted source-space MEG | Coregister the preprocessed MEG with an anatomical image or template. Reconstruct source activity with COH, MSP, EBB, LCMV or eLORETA, then extract spectral or connectivity features. |
+| Structural MRI | Run FreeSurfer on T1-weighted scans and extract regional anatomical measurements. |
+| Combined MEG and MRI | Match MEG and structural MRI feature tables by participant before combining predictors. |
+
+Use the MATLAB classifiers or R/GLMNET scripts to evaluate the selected features and summarise cross-validation results.
 
 ## Repository guide
 
@@ -77,7 +65,7 @@ This diagram summarises the available components; it is **not** a claim that a s
 **No BioFIND participant-level data are distributed by this repository.** The BioFIND source recordings, MRI scans, metadata, derived subject-level feature tables and any other restricted outputs must be obtained and handled under the applicable DPUK approval and data-use agreements.
 
 - BioFIND description and access information: [Vaghari et al., NeuroImage (2022)](https://doi.org/10.1016/j.neuroimage.2022.119344).
-- DPUK access information: [Dementias Platform UK application portal](https://portal.dementiasplatform.uk/Apply).
+- [Apply for access to BioFIND through DPUK](https://www.dementiasplatform.uk/research-hub/data-portal/featured-cohort-biofind).
 - Original BioFIND processing and benchmark repository: [delshadv/BioFIND-data-paper](https://github.com/delshadv/BioFIND-data-paper).
 
 ## Software requirements
@@ -116,20 +104,20 @@ The related correlation-screening wrapper accepts a sixth argument, for example:
 Rscript eval_megfeatures_glmnet_alpha_corr.R coh_MEG_LCMV 10 20 auc 1 0.20
 ~~~
 
-Here the feature-table label and correlation cutoff are illustrative; the relevant input table must exist. See the methodological warning below before using these estimates in scientific reports.
+The feature-table label and correlation cutoff are examples. Check that the corresponding table exists and review the validation settings before reporting results.
 
 ## Reproducibility and known caveats
 
 - **Check input conventions:** In several MATLAB scripts, `MEG` denotes the magnetometer feature set (102 channels) while `MEGPLANAR` denotes planar gradiometers (204 channels). Validate SPM channel labels, anatomical availability and participant order before comparing results.
-- **Edit hard-coded overrides:** Some functions that accept a `type_data` argument (for example, `run_features_classification_K10.m`, `run_classification_K10.m` and `run_features_connectivity.m`) subsequently set `type_data = 'Sensor'` internally. Remove or adjust that override when processing other inverse solutions.
+- **Choose the input type.** Pass `type_data` when calling `run_features_classification_K10.m`, `run_classification_K10.m` or `run_features_connectivity.m`. The assignment `type_data = 'Sensor'` is a commented example in each file. For example, `run_features_classification_K10('MEG', 'LCMV')` selects LCMV features for magnetometers.
 - **Review batch scripts:** `runall_FC_corr.sh` includes a reference to `eval_megfeatures_glmnet_alpha_corrv.R`, which is not present; confirm the intended filename before running the batch.
 - **Do not blindly rerun dataset conversion:** `Xnat2Bids.m` contains `movefile` commands that may relocate source files. It is a historical conversion script, **not** a recommended routine preprocessing step on an existing DPUK dataset.
 - **Interpret validation correctly:** Nested and repeated cross-validation are internal validation strategies, not evidence of external clinical validation. Results depend on cohort composition, feature preprocessing, split generation, and software versions.
-- **Third-party provenance and licensing:** `spm_BIDS.m` contains copyright and attribution notices for the Wellcome Trust Centre for Neuroimaging; other files build on the original BioFIND examples and external toolboxes. Retain notices and verify redistribution permissions before applying a repository-wide licence.
+- **Check third-party permissions.** The modified SPM12 reader and the original BioFIND scripts have separate terms. Review the [third-party notices](https://github.com/JMSBornot/DPUK-JNE-code/blob/main/THIRD_PARTY_NOTICES.md) before redistributing code.
 
 ## Publications and attribution
 
-1. **Ahmad, A. L., Sánchez-Bornot, J. M., Sotero, R. C., Coyle, D. H., Idris, Z., & Faye, I. (2026).** Towards improving Alzheimer's intervention: a machine learning approach for biomarker detection through combining MEG and MRI pipelines. *Journal of Neural Engineering*. [doi:10.1088/1741-2552/aebb66](https://doi.org/10.1088/1741-2552/aebb66).
+1. Ahmad, A. L., Sanchez-Bornot, J., Sotero, R. C., Coyle, D., Idris, Z., & Faye, I. (2026). Towards improving Alzheimer’s intervention: a machine learning approach for biomarker detection through combining MEG and MRI pipelines. *Journal of Neural Engineering*, **23**(6), 066064. [doi:10.1088/1741-2552/aebb66](https://doi.org/10.1088/1741-2552/aebb66).
 2. Ahmad, A. L., Faye, I., Idris, Z., Sanchez-Bornot, J., Sotero, R. C., Coyle, D., & Hamed, Y. (2025, August). MEG Spectral Biomarkers of Alzheimer's Disease: Integrating MEG and MRI Features Using the BioFIND Dataset. In **2025 10th International Conference on Biomedical Signal and Image Processing (ICBIP)** (pp. 272-276). IEEE. [https://ieeexplore.ieee.org/abstract/document/11284312](https://ieeexplore.ieee.org/abstract/document/11284312)
 3. Ahmad, A. L., Idris, Z., Faye, I., Sanchez-Bornot, J., Sotero, R. C., & Coyle, D. (2024, December). Magnetoencephalography brain spectral biomarkers of Alzheimer's disease: a promising approach demonstrated with the BioFIND dataset. In **2024 IEEE-EMBS Conference on Biomedical Engineering and Sciences (IECBES)** (pp. 108-113). IEEE. [https://ieeexplore.ieee.org/abstract/document/10991297](https://ieeexplore.ieee.org/abstract/document/10991297)
 4. **Vaghari, D., Bruna, R., Hughes, L. E., Nesbitt, D., Tibon, R., Rowe, J. B., Maestu, F., & Henson, R. N. (2022).** A multi-site, multi-participant magnetoencephalography resting-state dataset to study dementia: The BioFIND dataset. *NeuroImage, 258*, 119344. [doi:10.1016/j.neuroimage.2022.119344](https://doi.org/10.1016/j.neuroimage.2022.119344).
@@ -138,6 +126,8 @@ The repository combines scripts developed or adapted for the PhD work with bench
 
 ## Licensing and contact
 
-**No open-source licence has yet been declared for this repository.** Public visibility does not itself grant permission to copy, modify or redistribute the files. Before selecting a licence, review the provenance and redistribution terms of imported or modified third-party code.
+The **MIT licence** in [LICENSE](https://github.com/JMSBornot/DPUK-JNE-code/blob/main/LICENSE) covers original code and documentation that the project contributors are authorised to license. The modified `spm_BIDS.m` is licensed under GPL-2.0-or-later. Redistribution rights for the upstream BioFIND code remain unconfirmed. [THIRD_PARTY_NOTICES.md](https://github.com/JMSBornot/DPUK-JNE-code/blob/main/THIRD_PARTY_NOTICES.md) identifies the affected files, credits the original authors and includes the GPL text.
 
-For research questions or suggested improvements, please use the [repository issue tracker](https://github.com/JMSBornot/DPUK-JNE-code/issues). For access to BioFIND participant data, apply through DPUK rather than requesting the data through GitHub.
+The software licence grants no access to BioFIND participant data. Use the [DPUK BioFIND cohort page](https://www.dementiasplatform.uk/research-hub/data-portal/featured-cohort-biofind) to apply for access.
+
+For research questions or suggested improvements, please use the [repository issue tracker](https://github.com/JMSBornot/DPUK-JNE-code/issues). Keep participant data and restricted outputs out of GitHub issues.
